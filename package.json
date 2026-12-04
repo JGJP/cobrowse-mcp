@@ -1,0 +1,46 @@
+{
+  "name": "cobrowse-mcp",
+  "version": "0.1.2",
+  "description": "MCP server + browser extension that lets agents drive the browser you already have open, within limits you set in the extension",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "browser",
+    "firefox",
+    "webextension",
+    "automation",
+    "agents"
+  ],
+  "type": "module",
+  "bin": {
+    "cobrowse-mcp": "dist/server.js"
+  },
+  "files": [
+    "dist",
+    "extension"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc && web-ext build -s extension -a dist -n cobrowse.xpi --overwrite-dest",
+    "dev": "tsc --watch",
+    "test": "node --test test/*.test.js",
+    "test:e2e": "node test/e2e.js",
+    "ext:install": "open -a 'Firefox Developer Edition' dist/cobrowse.xpi",
+    "ext:run": "web-ext run -s extension --firefox=deved",
+    "ext:lint": "web-ext lint -s extension"
+  },
+  "packageManager": "pnpm@11.8.0",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "ws": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/ws": "^8.18.2",
+    "typescript": "^7.0.2",
+    "web-ext": "^10.9.0"
+  }
+}
