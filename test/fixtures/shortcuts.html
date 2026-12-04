@@ -1,0 +1,20 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Shortcut extension</title>
+<input id="field" aria-label="Field" />
+<div id="editor" contenteditable="true" aria-label="Editor"></div>
+<span id="commands"></span>
+<script>
+  // Stands in for Surfingkeys: keys are commands unless a field was clicked into, and fields that
+  // take focus without a click lose it again.
+  const editable = el => el.matches?.('input, [contenteditable]')
+  let inserting = false
+  addEventListener('mousedown', e => (inserting = editable(e.target)), true)
+  addEventListener('focus', e => !inserting && editable(e.target) && e.target.blur(), true)
+  addEventListener('keydown', e => {
+    if (inserting && editable(e.target)) return
+    document.getElementById('commands').textContent += e.key
+    e.stopImmediatePropagation()
+    e.preventDefault()
+  }, true)
+</script>

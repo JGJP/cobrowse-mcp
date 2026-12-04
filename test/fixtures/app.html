@@ -1,0 +1,215 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Cobrowse fixture</title>
+<style>
+  body { font: 14px system-ui; margin: 20px; }
+  section { border: 1px solid #ccc; padding: 10px; margin: 10px 0; }
+  #menu { display: none; }
+  #overlay { position: absolute; inset: 0; background: #0001; }
+  #scroller { height: 80px; overflow: auto; border: 1px solid #999; }
+  #track { width: 200px; height: 20px; background: #ddd; position: relative; }
+  #knob { width: 20px; height: 20px; background: #555; position: absolute; left: 0; }
+  .card { cursor: pointer; }
+</style>
+
+<h1>Fixture</h1>
+<nav aria-label="Primary">
+  <a href="/other.html" id="plain-link">Other page</a>
+  <a href="/other.html?new" target="_blank" id="blank-link">Other page in new tab</a>
+</nav>
+
+<section>
+  <h2>Sign up</h2>
+  <form id="signup">
+    <label>Name <input name="name" id="name" /></label>
+    <label for="email">Email</label> <input name="email" id="email" type="email" placeholder="you@example.com" />
+    <label>Password <input name="password" type="password" value="hunter2" /></label>
+    <label>Age <input name="age" type="number" /></label>
+    <label>Birthday <input name="birthday" type="date" /></label>
+    <label>Volume <input name="volume" type="range" min="0" max="10" value="5" /></label>
+    <label>Bio <textarea name="bio"></textarea></label>
+    <label>Country
+      <select name="country">
+        <option value="">Choose…</option>
+        <option value="jp">Japan</option>
+        <option value="fr">France</option>
+      </select>
+    </label>
+    <label>Toppings
+      <select name="toppings" multiple>
+        <option>Cheese</option><option>Ham</option><option>Olives</option>
+      </select>
+    </label>
+    <label><input type="checkbox" name="terms" /> Accept terms</label>
+    <label><input type="radio" name="plan" value="free" checked /> Free</label>
+    <label><input type="radio" name="plan" value="pro" /> Pro</label>
+    <div id="editor" contenteditable="true" aria-label="Notes"></div>
+    <button type="submit">Create account</button>
+  </form>
+  <pre id="submitted"></pre>
+</section>
+
+<section>
+  <h2>Controlled</h2>
+  <input id="controlled" aria-label="Controlled input" />
+  <span id="controlled-state"></span>
+  <input id="search" aria-label="City search" autocomplete="off" />
+  <ul id="suggestions"></ul>
+  <input id="keys" aria-label="Key logger" />
+  <span id="key-log"></span>
+  <span id="focus-log"></span>
+</section>
+
+<section>
+  <h2>Pointer</h2>
+  <button id="counter">Clicked 0 times</button>
+  <button id="double">Double me</button>
+  <button id="context">Right-click me</button>
+  <button id="modified">Shift me</button>
+  <div class="card" id="card">A clickable card</div>
+  <div id="hover-target" tabindex="0">Hover for menu</div>
+  <div id="menu" role="menu"><button role="menuitem">Menu action</button></div>
+  <div style="position: relative; width: 200px">
+    <button id="covered">Covered button</button>
+    <div id="overlay"></div>
+  </div>
+  <span id="pointer-log"></span>
+  <span style="display: none">INVISIBLE-TEXT</span>
+  <button disabled>Disabled button</button>
+  <details><summary>More details</summary><p>Hidden details body</p></details>
+</section>
+
+<section>
+  <h2>Dialogs</h2>
+  <button id="confirm">Delete everything</button>
+  <button id="prompt">Rename</button>
+  <span id="dialog-log"></span>
+</section>
+
+<section>
+  <h2>Files and dragging</h2>
+  <input type="file" id="file" multiple aria-label="Attachment" />
+  <div id="dropzone" tabindex="0">Drop files here</div>
+  <span id="file-log"></span>
+  <div id="item" draggable="true">Draggable item</div>
+  <div id="bin" tabindex="0">Bin</div>
+  <span id="drag-log"></span>
+  <div id="track"><div id="knob" role="slider" aria-label="Knob" tabindex="0"></div></div>
+</section>
+
+<section>
+  <h2>Components</h2>
+  <shadow-widget></shadow-widget>
+  <iframe src="/frame.html" title="Same-origin frame" width="300" height="80"></iframe>
+  <iframe id="xframe" title="Cross-origin frame" width="300" height="80"></iframe>
+  <div id="scroller" aria-label="Scroller"></div>
+  <table>
+    <tr><th>Fruit</th><th>Price</th></tr>
+    <tr><td>Apple</td><td>100</td></tr>
+    <tr><td>Pear</td><td></td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Dev</h2>
+  <button id="log">Log something</button>
+  <button id="throw">Throw</button>
+  <button id="fetch">Fetch</button>
+  <span id="fetch-log"></span>
+</section>
+
+<div style="height: 3000px"></div>
+<p id="bottom">The very bottom</p>
+
+<script>
+  const $ = id => document.getElementById(id)
+  window.appGlobal = { answer: 42 }
+  console.log('fixture loaded')
+
+  $('signup').addEventListener('submit', e => {
+    e.preventDefault()
+    const data = {}
+    for (const [key, value] of new FormData(e.target)) data[key] = key in data ? [].concat(data[key], value) : value
+    data.editor = $('editor').innerText.trim()
+    data.submitter = e.submitter?.textContent ?? null
+    $('submitted').textContent = JSON.stringify(data)
+  })
+
+  // What React does to controlled inputs: shadow the value property with a tracker, and ignore
+  // input events whose value the tracker has already seen.
+  {
+    const node = $('controlled')
+    const native = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')
+    let tracked = ''
+    Object.defineProperty(node, 'value', {
+      configurable: true,
+      get() { return native.get.call(this) },
+      set(v) { tracked = String(v); native.set.call(this, v) },
+    })
+    node.addEventListener('input', () => {
+      const next = native.get.call(node)
+      if (next === tracked) return
+      tracked = next
+      $('controlled-state').textContent = `state:${next}`
+    })
+  }
+
+  const cities = ['Tokyo', 'Toronto', 'Tunis', 'Paris']
+  $('search').addEventListener('keyup', () => {
+    const q = $('search').value.toLowerCase()
+    $('suggestions').replaceChildren(...cities.filter(c => q && c.toLowerCase().startsWith(q)).map(c => {
+      const li = document.createElement('li')
+      li.textContent = c
+      li.setAttribute('role', 'option')
+      li.onclick = () => { $('search').value = c; $('suggestions').replaceChildren() }
+      return li
+    }))
+  })
+  $('keys').addEventListener('keydown', e => ($('key-log').textContent += `${e.ctrlKey ? 'C-' : ''}${e.shiftKey ? 'S-' : ''}${e.key} `))
+
+  for (const type of ['focusin', 'focusout']) document.addEventListener(type, e => e.target.id && ($('focus-log').textContent += `${type}:${e.target.id} `))
+
+  let clicks = 0
+  $('counter').onclick = e => ($('counter').textContent = `Clicked ${++clicks} times${e.isTrusted ? ' (trusted)' : ''}`)
+  $('double').ondblclick = () => ($('pointer-log').textContent = 'double-clicked')
+  $('context').oncontextmenu = e => { e.preventDefault(); $('pointer-log').textContent = 'context menu' }
+  $('modified').onclick = e => ($('pointer-log').textContent = `shift:${e.shiftKey}`)
+  $('card').onclick = () => ($('pointer-log').textContent = 'card clicked')
+  $('covered').onclick = () => ($('pointer-log').textContent = 'covered clicked')
+  $('hover-target').onmouseenter = () => ($('menu').style.display = 'block')
+  $('hover-target').onmouseleave = () => ($('menu').style.display = 'none')
+
+  $('confirm').onclick = () => ($('dialog-log').textContent = confirm('Really delete?') ? 'deleted' : 'kept')
+  $('prompt').onclick = () => ($('dialog-log').textContent = `renamed:${prompt('New name?', 'untitled')}`)
+
+  const listFiles = async files => ($('file-log').textContent = (await Promise.all([...files].map(async f => `${f.name}|${f.type}|${await f.text()}`))).join(';'))
+  $('file').onchange = e => listFiles(e.target.files)
+  $('dropzone').ondragover = e => e.preventDefault()
+  $('dropzone').ondrop = e => { e.preventDefault(); listFiles(e.dataTransfer.files) }
+  $('item').ondragstart = e => e.dataTransfer.setData('text/plain', 'item-1')
+  $('bin').ondragover = e => e.preventDefault()
+  $('bin').ondrop = e => { e.preventDefault(); $('drag-log').textContent = `dropped:${e.dataTransfer.getData('text/plain')}` }
+
+  {
+    let dragging = false
+    $('knob').addEventListener('mousedown', () => (dragging = true))
+    document.addEventListener('mousemove', e => { if (dragging) $('knob').style.left = `${Math.max(0, e.clientX - $('track').getBoundingClientRect().left)}px` })
+    document.addEventListener('mouseup', () => (dragging = false))
+  }
+
+  customElements.define('shadow-widget', class extends HTMLElement {
+    constructor() {
+      super()
+      const root = this.attachShadow({ mode: 'closed' })
+      root.innerHTML = '<button id="inner">Shadow button</button><input aria-label="Shadow input" /><span id="out"></span>'
+      root.getElementById('inner').onclick = () => (root.getElementById('out').textContent = 'shadow clicked')
+    }
+  })
+
+  $('xframe').src = `http://localhost:${location.port}/frame.html?cross`
+  $('scroller').append(...Array.from({ length: 40 }, (_, i) => Object.assign(document.createElement('div'), { textContent: `Row ${i + 1}` })))
+
+  $('log').onclick = () => { console.warn('careful', { a: 1 }); console.error(new Error('boom-error')) }
+  $('throw').onclick = () => { throw new Error('uncaught-boom') }
+  $('fetch').onclick = async () => ($('fetch-log').textContent = await (await fetch('/api/echo?q=1', { method: 'POST', body: JSON.stringify({ hello: 'world' }) })).text())
+</script>
