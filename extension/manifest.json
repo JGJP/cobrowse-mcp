@@ -1,0 +1,41 @@
+{
+  "manifest_version": 2,
+  "name": "Cobrowse",
+  "version": "0.1.2",
+  "description": "Lets AI agents (via the cobrowse MCP server) work in the tabs you share with them, and only do what you allow.",
+  "icons": { "48": "icons/icon.svg", "96": "icons/icon.svg" },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "cobrowse@cobrowse.mcp",
+      "strict_min_version": "139.0",
+      "data_collection_permissions": { "required": ["none"] }
+    }
+  },
+  "permissions": [
+    "<all_urls>",
+    "tabs",
+    "tabGroups",
+    "scripting",
+    "storage",
+    "menus",
+    "webNavigation",
+    "webRequest",
+    "cookies",
+    "downloads",
+    "history",
+    "bookmarks"
+  ],
+  "background": { "page": "background.html" },
+  "browser_action": {
+    "default_title": "Cobrowse",
+    "default_icon": "icons/icon.svg",
+    "default_popup": "ui/popup.html"
+  },
+  "options_ui": { "page": "ui/options.html", "open_in_tab": true },
+  "commands": {
+    "toggle-share": {
+      "suggested_key": { "default": "Alt+Shift+S" },
+      "description": "Share / stop sharing the current tab with agents"
+    }
+  }
+}

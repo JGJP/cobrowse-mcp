@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="ui.css" />
+<style>
+  body { width: 340px; padding: 14px; }
+  #site { font-weight: 600; }
+  .actions { display: flex; gap: 6px; margin-top: 8px; }
+  .actions button { flex: 1; }
+  footer { margin-top: 12px; }
+</style>
+<div class="row">
+  <h1 class="grow"><img src="../icons/icon.svg" alt="" />Cobrowse</h1>
+  <span class="dot" id="dot"></span><small id="connection"></small>
+</div>
+<div class="card" style="margin-top: 12px">
+  <div class="row">
+    <div class="grow">
+      <div id="site" class="ellipsis"></div>
+      <small id="reason"></small>
+    </div>
+    <input type="checkbox" class="switch" id="share" title="Share this tab with agents" />
+  </div>
+  <div class="actions" id="site-actions">
+    <button id="always"></button>
+    <button id="never"></button>
+  </div>
+</div>
+<footer class="row">
+  <label class="row grow"><input type="checkbox" class="switch" id="enabled" /> Agents enabled</label>
+  <a href="#" id="settings">Settings</a>
+</footer>
+<script type="module" src="popup.js"></script>

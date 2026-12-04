@@ -1,0 +1,77 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Cobrowse settings</title>
+<link rel="stylesheet" href="ui.css" />
+<style>
+  body { max-width: 720px; margin: 0 auto; padding: 32px 20px 60px; }
+  .tab-row button { flex: none; }
+  #log { font: 12px/1.6 ui-monospace, monospace; max-height: 320px; overflow: auto; white-space: pre-wrap; }
+  #log .fail { color: var(--bad); }
+  .field { margin-top: 10px; }
+  .field > small { display: block; margin: 4px 0 6px; }
+</style>
+
+<div class="row">
+  <h1 class="grow"><img src="../icons/icon.svg" alt="" />Cobrowse</h1>
+  <span class="dot" id="dot"></span><small id="connection"></small>
+</div>
+
+<div class="card row" style="margin-top: 16px">
+  <div class="grow"><b>Agents enabled</b><br /><small>Turn off to cut every agent off at once.</small></div>
+  <input type="checkbox" class="switch" data-setting="enabled" />
+</div>
+
+<h2>What agents may do</h2>
+<div id="capabilities"></div>
+
+<h2>Which tabs agents can use</h2>
+<div class="card row">
+  <div class="grow">
+    <b>Tabs agents open themselves can go anywhere</b><br />
+    <small>Off: agents may only open and navigate to always-shared sites. Never-shared sites are off limits either way.</small>
+  </div>
+  <input type="checkbox" class="switch" data-setting="agentTabsAnywhere" />
+</div>
+<div class="card">
+  <b>Always shared sites</b>
+  <div class="field">
+    <small>
+      One pattern per line, <code>*</code> matches anything. <code>github.com</code> · <code>*.example.com</code> ·
+      <code>localhost:*</code> · <code>docs.google.com/spreadsheets/*</code> · <code>https://*.corp.example/*</code> · <code>*</code> (every tab)
+    </small>
+    <textarea data-list="allow" spellcheck="false"></textarea>
+  </div>
+</div>
+<div class="card">
+  <b>Never shared sites</b>
+  <div class="field">
+    <small>Wins over everything else, including tabs shared by hand.</small>
+    <textarea data-list="block" spellcheck="false"></textarea>
+  </div>
+</div>
+<div class="card">
+  <b>Usable right now</b>
+  <div class="field">
+    <small>Tabs you shared from the toolbar button, the tab menu or the keyboard shortcut, and tabs agents opened. Tabs matching a pattern are not listed.</small>
+    <div id="reachable"></div>
+  </div>
+</div>
+
+<h2>Behaviour</h2>
+<div class="card row">
+  <div class="grow"><b>Group agent tabs</b><br /><small>Put tabs opened by agents in an “Agents” tab group.</small></div>
+  <input type="checkbox" class="switch" data-setting="groupAgentTabs" />
+</div>
+<div class="card row">
+  <div class="grow"><b>Highlight actions</b><br /><small>Flash an outline around whatever an agent clicks or types into.</small></div>
+  <input type="checkbox" class="switch" data-setting="highlight" />
+</div>
+<div class="card row">
+  <div class="grow"><b>Port</b><br /><small>Must match <code>COBROWSE_PORT</code> of the MCP server (default 47600).</small></div>
+  <input type="number" data-number="port" min="1024" max="65535" />
+</div>
+
+<h2>Recent activity</h2>
+<div class="card" id="log"></div>
+
+<script type="module" src="options.js"></script>
