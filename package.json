@@ -3,6 +3,12 @@
   "version": "0.1.2",
   "description": "MCP server + browser extension that lets agents drive the browser you already have open, within limits you set in the extension",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JGJP/cobrowse-mcp.git"
+  },
+  "homepage": "https://github.com/JGJP/cobrowse-mcp#readme",
+  "bugs": "https://github.com/JGJP/cobrowse-mcp/issues",
   "keywords": [
     "mcp",
     "browser",
